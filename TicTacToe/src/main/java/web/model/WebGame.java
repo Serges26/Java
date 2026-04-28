@@ -6,11 +6,38 @@ public class WebGame {
     private UUID uuid;
     private WebBoard board;
 
-    public WebGame() {}
+    private String mode;
 
-    public WebGame(UUID uuid, WebBoard board) {
+    private UUID firstPlayerUuid;
+    private UUID secondPlayerUuid;
+
+    private String firstPlayerMark;
+    private String secondPlayerMark;
+
+    private String stateType;
+    private UUID stateUserUuid;
+
+    public WebGame() {
+    }
+
+    public WebGame(UUID uuid,
+                   WebBoard board,
+                   String mode,
+                   UUID firstPlayerUuid,
+                   UUID secondPlayerUuid,
+                   String firstPlayerMark,
+                   String secondPlayerMark,
+                   String stateType,
+                   UUID stateUserUuid) {
         this.uuid = uuid;
         this.board = board;
+        this.mode = mode;
+        this.firstPlayerUuid = firstPlayerUuid;
+        this.secondPlayerUuid = secondPlayerUuid;
+        this.firstPlayerMark = firstPlayerMark;
+        this.secondPlayerMark = secondPlayerMark;
+        this.stateType = stateType;
+        this.stateUserUuid = stateUserUuid;
     }
 
     public UUID getUuid() {
@@ -27,5 +54,61 @@ public class WebGame {
 
     public void setBoard(WebBoard board) {
         this.board = board;
+    }
+
+    public String getMode() {
+        return mode;
+    }
+
+    public void setMode(String mode) {
+        this.mode = mode;
+    }
+
+    public UUID getFirstPlayerUuid() {
+        return firstPlayerUuid;
+    }
+
+    public void setFirstPlayerUuid(UUID firstPlayerUuid) {
+        this.firstPlayerUuid = firstPlayerUuid;
+    }
+
+    public UUID getSecondPlayerUuid() {
+        return secondPlayerUuid;
+    }
+
+    public void setSecondPlayerUuid(UUID secondPlayerUuid) {
+        this.secondPlayerUuid = secondPlayerUuid;
+    }
+
+    public String getFirstPlayerMark() {
+        return firstPlayerMark;
+    }
+
+    public void setFirstPlayerMark(String firstPlayerMark) {
+        this.firstPlayerMark = firstPlayerMark;
+    }
+
+    public String getSecondPlayerMark() {
+        return secondPlayerMark;
+    }
+
+    public void setSecondPlayerMark(String secondPlayerMark) {
+        this.secondPlayerMark = secondPlayerMark;
+    }
+
+    public String getStateType() {
+        return stateType;
+    }
+
+    public void setStateType(String stateType) {
+        this.stateType = stateType;
+    }
+
+    public UUID getStateUserUuid() {
+        return stateUserUuid;
+    }
+
+    public void setStateUserUuid(UUID stateUserUuid) {
+        this.stateUserUuid = stateUserUuid;
     }
 }
