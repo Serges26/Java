@@ -1,13 +1,16 @@
 package web.controller;
 
-import datasource.service.GameServiceImpl;
 import domain.model.DomainGame;
+import domain.service.GameService;
 import org.springframework.web.bind.annotation.*;
 import web.mapper.WebDomainMapper;
 import web.model.WebGame;
 import domain.model.GameMode;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import domain.model.JwtAuthentication;
+import domain.service.AuthService;
+import domain.model.LeaderInfo;
 
 import java.util.List;
 import java.util.UUID;
@@ -18,10 +21,12 @@ import java.util.UUID;
 @RequestMapping("/game")
 public class GameController {
 
-    private final GameServiceImpl service;
+    private final GameService service;
+    private final AuthService authService;
 
-    public GameController(GameServiceImpl service) {
+    public GameController(GameService service, AuthService authService) {
         this.service = service;
+        this.authService = authService;
     }
 
     @PostMapping("/{uuid}")
@@ -59,6 +64,23 @@ public class GameController {
         DomainGame game = service.getGameByUuid(uuid)
                 .orElseThrow(() -> new RuntimeException("Game not found"));
         return WebDomainMapper.toWeb(game);
+    }
+
+    @GetMapping("/history")
+    public List<WebGame> getFinishedGamesHistory() {
+        JwtAuthentication authentication = authService.getAuthentication();
+
+        UUID userUuid = (UUID) authentication.getPrincipal();
+
+        return service.getFinishedGamesByUserUuid(userUuid)
+                .stream()
+                .map(WebDomainMapper::toWeb)
+                .toList();
+    }
+
+    @GetMapping("/leaders")
+    public List<LeaderInfo> getLeaders(@RequestParam(defaultValue = "10") int limit) {
+        return service.getLeaders(limit);
     }
 
 }

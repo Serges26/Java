@@ -1,6 +1,7 @@
 package web.model;
 
 import java.util.UUID;
+import java.time.LocalDateTime;
 
 public class WebGame {
     private UUID uuid;
@@ -16,6 +17,7 @@ public class WebGame {
 
     private String stateType;
     private UUID stateUserUuid;
+    private LocalDateTime createdAt;
 
     public WebGame() {
     }
@@ -111,4 +113,8 @@ public class WebGame {
     public void setStateUserUuid(UUID stateUserUuid) {
         this.stateUserUuid = stateUserUuid;
     }
+
+    public LocalDateTime getCreatedAt() {return createdAt;}
+
+    public void setCreatedAt(LocalDateTime createdAt) {this.createdAt = createdAt;}
 }

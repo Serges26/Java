@@ -1,9 +1,8 @@
 package datasource.model;
 
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
 
 import java.util.UUID;
 
@@ -27,6 +26,9 @@ public class DsGame {
 
     private String stateType;
     private UUID stateUserUuid;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
 
     public DsGame() {
     }
@@ -122,4 +124,18 @@ public class DsGame {
     public void setStateUserUuid(UUID stateUserUuid) {
         this.stateUserUuid = stateUserUuid;
     }
+
+    @PrePersist
+    public void prePersist() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+    }
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
 }

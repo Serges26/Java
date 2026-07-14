@@ -4,11 +4,13 @@ import datasource.mapper.UserDsMapper;
 import datasource.model.DsUser;
 import datasource.repository.UserRepository;
 import domain.model.DomainUser;
+import domain.model.Role;
 import domain.service.UserService;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -25,7 +27,7 @@ public class UserServiceImpl implements UserService {
             return false;
         }
 
-        DsUser user = new DsUser(UUID.randomUUID(), login, password);
+        DsUser user = new DsUser(UUID.randomUUID(), login, password, List.of(Role.USER));
         userRepository.save(user);
         return true;
     }

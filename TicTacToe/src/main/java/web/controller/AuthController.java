@@ -1,12 +1,15 @@
 package web.controller;
 
+import domain.model.DomainUser;
+import domain.model.JwtAuthentication;
 import domain.service.AuthService;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import domain.service.UserService;
 import org.springframework.web.bind.annotation.*;
-import web.model.SignUpRequest;
+import web.model.JwtRequest;
+import web.model.JwtResponse;
+import web.model.RefreshJwtRequest;
+import web.model.UserInfoResponse;
 
-import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -14,32 +17,46 @@ import java.util.UUID;
 public class AuthController {
 
     private final AuthService authService;
+    private final UserService userService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, UserService userService) {
         this.authService = authService;
+        this.userService = userService;
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<?> signUp(@RequestBody SignUpRequest request) {
-        boolean created = authService.signUp(request.getLogin(), request.getPassword());
-
-        if (!created) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("message", "User already exists"));
-        }
-
-        return ResponseEntity.ok(Map.of("success", true));
+    public boolean signup(@RequestBody JwtRequest request) {
+        return userService.createUser(request.getLogin(), request.getPassword());
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestHeader("Authorization") String authorizationHeader) {
-        if (!authorizationHeader.startsWith("Basic ")) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+    public JwtResponse login(@RequestBody JwtRequest request) {
+        return authService.login(request);
+    }
 
-        String base64Credentials = authorizationHeader.substring(6);
-        return authService.login(base64Credentials)
-                .<ResponseEntity<?>>map(uuid -> ResponseEntity.ok(Map.of("uuid", uuid)))
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+    @PostMapping("/access")
+    public JwtResponse getAccessToken(@RequestBody RefreshJwtRequest request) {
+        return authService.getAccessToken(request);
+    }
+
+    @PostMapping("/refresh")
+    public JwtResponse getRefreshToken(@RequestBody RefreshJwtRequest request) {
+        return authService.getRefreshToken(request);
+    }
+
+    @GetMapping("/me")
+    public UserInfoResponse getUserInfo() {
+        JwtAuthentication authentication = authService.getAuthentication();
+
+        UUID uuid = (UUID) authentication.getPrincipal();
+
+        DomainUser user = userService.findByUuid(uuid)
+                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+
+        return new UserInfoResponse(
+                user.getUuid(),
+                user.getLogin(),
+                user.getRoles()
+        );
     }
 }

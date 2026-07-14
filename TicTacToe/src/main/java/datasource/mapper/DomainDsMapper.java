@@ -10,7 +10,7 @@ public final class DomainDsMapper {
     }
 
     public static DsGame toDs(DomainGame game) {
-        return new DsGame(
+        DsGame dsGame = new DsGame(
                 game.getUuid(),
                 new DsBoard(game.getBoard().getCells()),
                 game.getMode() == null ? null : game.getMode().name(),
@@ -21,10 +21,14 @@ public final class DomainDsMapper {
                 game.getState() == null ? null : game.getState().getType().name(),
                 game.getState() == null ? null : game.getState().getUserUuid()
         );
+
+        dsGame.setCreatedAt(game.getCreatedAt());
+
+        return dsGame;
     }
 
     public static DomainGame toDomain(DsGame game) {
-        return new DomainGame(
+        DomainGame domainGame = new DomainGame(
                 game.getUuid(),
                 new DomainBoard(game.getBoard().getCells()),
                 game.getMode() == null ? null : GameMode.valueOf(game.getMode()),
@@ -32,11 +36,15 @@ public final class DomainDsMapper {
                 game.getSecondPlayerUuid(),
                 game.getFirstPlayerMark() == null ? null : PlayerMark.valueOf(game.getFirstPlayerMark()),
                 game.getSecondPlayerMark() == null ? null : PlayerMark.valueOf(game.getSecondPlayerMark()),
-                game.getStateType() == null ? null :
-                        new GameState(
-                                GameStateType.valueOf(game.getStateType()),
-                                game.getStateUserUuid()
-                        )
+                game.getStateType() == null
+                        ? null
+                        : new GameState(
+                        GameStateType.valueOf(game.getStateType()),
+                        game.getStateUserUuid()
+                )
         );
+
+        domainGame.setCreatedAt(game.getCreatedAt());
+        return domainGame;
     }
 }

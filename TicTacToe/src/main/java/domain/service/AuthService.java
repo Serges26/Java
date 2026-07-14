@@ -1,9 +1,13 @@
 package domain.service;
 
-import java.util.Optional;
-import java.util.UUID;
+import domain.model.JwtAuthentication;
+import web.model.JwtRequest;
+import web.model.JwtResponse;
+import web.model.RefreshJwtRequest;
 
 public interface AuthService {
-    boolean signUp(String login, String password);
-    Optional<UUID> login(String base64Credentials);
+    JwtResponse login(JwtRequest request);
+    JwtResponse getAccessToken(RefreshJwtRequest request);
+    JwtResponse getRefreshToken(RefreshJwtRequest request);
+    JwtAuthentication getAuthentication();
 }

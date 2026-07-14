@@ -1,5 +1,6 @@
 package domain.model;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class DomainGame {
@@ -15,6 +16,8 @@ public class DomainGame {
     private PlayerMark secondPlayerMark;
 
     private GameState state;
+
+    private LocalDateTime createdAt;
 
     public DomainGame() {
     }
@@ -102,4 +105,7 @@ public class DomainGame {
     public void setState(GameState state) {
         this.state = state;
     }
+
+    public LocalDateTime getCreatedAt() {return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt;}
 }

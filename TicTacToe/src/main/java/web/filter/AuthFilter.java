@@ -1,68 +1,59 @@
 package web.filter;
 
-import domain.service.AuthService;
+import domain.model.JwtAuthentication;
+import domain.security.JwtProvider;
+import domain.security.JwtUtil;
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.ServletRequest;
-import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import org.springframework.web.filter.GenericFilterBean;
+import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.UUID;
 
 @Component
-public class AuthFilter extends GenericFilterBean {
+public class AuthFilter extends OncePerRequestFilter {
 
-    private final AuthService authService;
+    private static final String AUTHORIZATION = "Authorization";
+    private static final String BEARER = "Bearer ";
 
-    public AuthFilter(AuthService authService) {
-        this.authService = authService;
+    private final JwtProvider jwtProvider;
+    private final JwtUtil jwtUtil;
+
+    public AuthFilter(JwtProvider jwtProvider, JwtUtil jwtUtil) {
+        this.jwtProvider = jwtProvider;
+        this.jwtUtil = jwtUtil;
     }
 
     @Override
-    public void doFilter(ServletRequest request,
-                         ServletResponse response,
-                         FilterChain chain) throws IOException, ServletException {
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
 
-        HttpServletRequest httpRequest = (HttpServletRequest) request;
-        HttpServletResponse httpResponse = (HttpServletResponse) response;
+        String token = getTokenFromRequest(request);
 
-        String path = httpRequest.getRequestURI();
+        if (token != null && jwtProvider.validateAccessToken(token)) {
+            Claims claims = jwtProvider.getAccessClaims(token);
+            JwtAuthentication authentication = jwtUtil.generateAuthentication(claims);
 
-        if (path.equals("/auth/signup") || path.equals("/auth/login")) {
-            chain.doFilter(request, response);
-            return;
+            SecurityContextHolder.getContext().setAuthentication(authentication);
         }
 
-        String header = httpRequest.getHeader("Authorization");
+        filterChain.doFilter(request, response);
+    }
 
-        if (header == null || !header.startsWith("Basic ")) {
-            httpResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
+    private String getTokenFromRequest(HttpServletRequest request) {
+        String bearer = request.getHeader(AUTHORIZATION);
+
+        if (bearer != null && bearer.startsWith(BEARER)) {
+            return bearer.substring(BEARER.length());
         }
 
-        String base64Credentials = header.substring(6);
-        //декодирует строку
-        UUID userUuid = authService.login(base64Credentials).orElse(null);
-        if (userUuid == null) {
-            httpResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
-        }
-
-        UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(
-                        userUuid.toString(),
-                        null,
-                        AuthorityUtils.NO_AUTHORITIES
-                );
-        //кладем в spring и передаем запрос дальше
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-        chain.doFilter(request, response);
+        return null;
     }
 }

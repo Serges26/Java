@@ -12,7 +12,8 @@ public final class UserDsMapper {
         return new DsUser(
                 user.getUuid(),
                 user.getLogin(),
-                user.getPassword()
+                user.getPassword(),
+                user.getRoles()
         );
     }
 
@@ -20,7 +21,8 @@ public final class UserDsMapper {
         return new DomainUser(
                 user.getUuid(),
                 user.getLogin(),
-                user.getPassword()
+                user.getPassword(),
+                user.getRoles()
         );
     }
 }

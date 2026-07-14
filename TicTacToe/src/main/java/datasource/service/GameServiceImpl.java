@@ -16,6 +16,8 @@ import domain.service.GameService;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import domain.model.LeaderInfo;
+import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
 import java.util.Optional;
@@ -446,8 +448,13 @@ public class GameServiceImpl implements GameService {
                 userUuid,
                 game.getFirstPlayerMark(),
                 game.getSecondPlayerMark(),
-                new GameState(GameStateType.PLAYER_TURN, game.getFirstPlayerUuid())
+                new GameState(
+                        GameStateType.PLAYER_TURN,
+                        game.getFirstPlayerUuid()
+                )
         );
+
+        updated.setCreatedAt(game.getCreatedAt());
 
         DsGame saved = repository.save(DomainDsMapper.toDs(updated));
         return DomainDsMapper.toDomain(saved);
@@ -466,6 +473,19 @@ public class GameServiceImpl implements GameService {
         return repository.findById(uuid).map(DomainDsMapper::toDomain);
     }
 
+    @Override
+    public List<DomainGame> getFinishedGamesByUserUuid(UUID userUuid) {
+        return repository.findFinishedGamesByUserUuid(userUuid)
+                .stream()
+                .map(DomainDsMapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<LeaderInfo> getLeaders(int limit) {
+        return repository.findLeaders(PageRequest.of(0, limit));
+    }
+
     private UUID getCurrentUserUuid() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || auth.getName() == null) {
@@ -475,7 +495,7 @@ public class GameServiceImpl implements GameService {
     }
 
     private DomainGame buildGame(DomainGame source, DomainBoard board, GameState state) {
-        return new DomainGame(
+        DomainGame game = new DomainGame(
                 source.getUuid(),
                 board,
                 source.getMode(),
@@ -485,6 +505,10 @@ public class GameServiceImpl implements GameService {
                 source.getSecondPlayerMark(),
                 state
         );
+
+        game.setCreatedAt(source.getCreatedAt());
+
+        return game;
     }
 
     private DomainGame buildFinishedVsComputerGame(DomainGame source,

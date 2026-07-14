@@ -4,6 +4,7 @@ import domain.model.DomainBoard;
 import domain.model.DomainGame;
 import domain.model.GameMode;
 import domain.model.GameStatus;
+import domain.model.LeaderInfo;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,4 +25,6 @@ public interface GameService {
     List<DomainGame> getAvailableGames();
     Optional<DomainGame> getGameByUuid(UUID uuid);
     DomainGame processUserMove(UUID uuid, DomainGame incoming);
+    List<DomainGame> getFinishedGamesByUserUuid(UUID userUuid);
+    List<LeaderInfo> getLeaders(int limit);
 }

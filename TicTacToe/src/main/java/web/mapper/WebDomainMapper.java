@@ -15,7 +15,7 @@ public final class WebDomainMapper {
     }
 
     public static WebGame toWeb(DomainGame game) {
-        return new WebGame(
+        WebGame webGame = new WebGame(
                 game.getUuid(),
                 new WebBoard(game.getBoard().getCells()),
                 game.getMode() == null ? null : game.getMode().name(),
@@ -26,10 +26,14 @@ public final class WebDomainMapper {
                 game.getState() == null ? null : game.getState().getType().name(),
                 game.getState() == null ? null : game.getState().getUserUuid()
         );
+
+        webGame.setCreatedAt(game.getCreatedAt());
+
+        return webGame;
     }
 
     public static DomainGame toDomain(WebGame game) {
-        return new DomainGame(
+        DomainGame domainGame = new DomainGame(
                 game.getUuid(),
                 new DomainBoard(game.getBoard().getCells()),
                 game.getMode() == null ? null : GameMode.valueOf(game.getMode()),
@@ -43,5 +47,9 @@ public final class WebDomainMapper {
                                 game.getStateUserUuid()
                         )
         );
+
+        domainGame.setCreatedAt(game.getCreatedAt());
+
+        return domainGame;
     }
 }
